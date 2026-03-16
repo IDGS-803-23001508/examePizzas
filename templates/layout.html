@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pizzería</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='dist/output.css')}}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Outfit', sans-serif; box-sizing: border-box; }
+        h1,h2,h3 { font-family: 'Sora', sans-serif; }
+
+        body { display: flex; min-height: 100vh; background: #eef2fa; margin: 0; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 230px;
+            min-height: 100vh;
+            flex-shrink: 0;
+            background: linear-gradient(170deg, #0d1b3e 0%, #081225 100%);
+            display: flex;
+            flex-direction: column;
+            padding: 26px 18px 22px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+        .sidebar-logo-box {
+            background: linear-gradient(135deg,#3b82f6,#1d4ed8);
+            width: 42px; height: 42px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 6px 16px rgba(37,99,235,0.45);
+            flex-shrink: 0;
+        }
+        .sidebar-title { color: #fff; font-size: 0.95rem; font-weight: 700; font-family:'Sora',sans-serif; line-height:1.1; }
+        .sidebar-sub   { color: #3d5c8a; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 3px; }
+        .nav-section-label {
+            font-size: 9px; color: #1e3a6e; letter-spacing: 0.15em;
+            text-transform: uppercase; font-weight: 700;
+            margin-bottom: 8px; padding: 0 4px;
+        }
+        .nav-link {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 9px;
+            color: #607da8; font-size: 0.86rem; font-weight: 500;
+            transition: all 0.18s; text-decoration: none;
+        }
+        .nav-link:hover { background: rgba(99,151,255,0.1); color: #c8deff; }
+        .nav-link.active {
+            background: linear-gradient(135deg,#2563eb,#1d4ed8);
+            color: white;
+            box-shadow: 0 4px 14px rgba(37,99,235,0.38);
+        }
+        .nav-icon {
+            width: 30px; height: 30px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; flex-shrink: 0;
+        }
+        .nav-link.active .nav-icon { background: rgba(255,255,255,0.14); }
+        .sidebar-footer { margin-top: auto; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 16px; }
+
+        /* ── Main ── */
+        .main-wrap { flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .topbar {
+            background: white;
+            border-bottom: 1px solid #dde5f2;
+            padding: 0 36px;
+            height: 54px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 30;
+        }
+        .breadcrumb { font-size: 12px; color: #94a3b8; display:flex; align-items:center; gap:6px; }
+        .breadcrumb .current { color: #2563eb; font-weight: 600; }
+        .page-content { padding: 34px 36px; flex: 1; }
+
+        /* ── Cards ── */
+        .card {
+            background: white;
+            border-radius: 14px;
+            border: 1px solid #dde5f2;
+            box-shadow: 0 2px 8px rgba(0,20,80,0.055);
+        }
+        .card-header {
+            padding: 18px 24px 16px;
+            border-bottom: 1px solid #eef2f8;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .card-icon {
+            width: 34px; height: 34px;
+            background: #eff6ff;
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px;
+        }
+        .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: #2563eb; }
+        .card-body { padding: 22px 24px; }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-weight: 600; font-size: 0.875rem;
+            padding: 10px 22px; border-radius: 10px;
+            border: none; cursor: pointer;
+            transition: all 0.18s; text-decoration: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg,#2563eb,#1d4ed8);
+            color: white;
+            box-shadow: 0 4px 14px rgba(37,99,235,0.32);
+        }
+        .btn-primary:hover { background: linear-gradient(135deg,#1d4ed8,#1e40af); box-shadow: 0 6px 20px rgba(37,99,235,0.42); transform: translateY(-1px); }
+        .btn-ghost {
+            background: white; color: #64748b;
+            border: 1.5px solid #e2e8f0;
+        }
+        .btn-ghost:hover { background: #f8fafc; color: #1e293b; border-color: #c8d3e8; }
+        .btn-danger { background: #ef4444; color: white; box-shadow: 0 4px 12px rgba(239,68,68,0.25); }
+        .btn-danger:hover { background: #dc2626; transform: translateY(-1px); }
+
+        /* ── Form fields ── */
+        .field-wrap { margin-bottom: 18px; }
+        .field-label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:#94a3b8; margin-bottom:6px; }
+        input[type="text"], input[type="date"], input[type="number"], select, input[type="tel"] {
+            width: 100%; border: 1.5px solid #e2e8f0;
+            border-radius: 9px; padding: 10px 13px;
+            font-size: 0.875rem; color: #1e293b;
+            background: #fafbff; outline: none;
+            transition: border-color 0.18s, box-shadow 0.18s;
+            font-family: 'Outfit', sans-serif;
+        }
+        input:focus, select:focus { border-color: #2563eb; background: white; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+        /* ── Tables ── */
+        .data-table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+        .data-table thead tr { background: #1e3a8a; }
+        .data-table thead th { color: white; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; padding: 13px 20px; text-align: left; }
+        .data-table thead th:last-child { text-align: right; }
+        .data-table tbody tr { border-bottom: 1px solid #eef2f8; transition: background 0.15s; }
+        .data-table tbody tr:hover { background: #f0f6ff; }
+        .data-table tbody td { padding: 14px 20px; color: #374151; }
+        .data-table tbody td.amount { text-align:right; font-weight:700; color:#1d4ed8; }
+        .data-table tbody td.muted { color: #94a3b8; }
+        .data-table tbody td.idx { color: #c7d6f0; font-weight: 300; }
+
+        /* ── Misc ── */
+        .section-tag { font-size:10px; text-transform:uppercase; letter-spacing:0.12em; font-weight:700; color:#2563eb; }
+        .flash-success { border-left: 3px solid #22c55e; background: white; color: #15803d; border-radius: 8px; padding: 12px 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+        .flash-error   { border-left: 3px solid #ef4444; background: white; color: #b91c1c; border-radius: 8px; padding: 12px 18px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+
+        /* ── Pill option (radio/checkbox styled) ── */
+        .option-pill {
+            display: flex; align-items: center; gap: 8px;
+            padding: 9px 16px; border-radius: 9px;
+            border: 1.5px solid #e2e8f0; background: #fafbff;
+            font-size: 0.875rem; color: #475569;
+            cursor: pointer; transition: all 0.15s;
+        }
+        .option-pill:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+        .option-pill input { accent-color: #2563eb; }
+    </style>
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div style="position:fixed;top:18px;right:20px;z-index:9999;min-width:280px;display:flex;flex-direction:column;gap:8px;">
+        {% for category, message in messages %}
+        <div class="flash-{{ category }} text-sm">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <aside class="sidebar">
+        <div style="display:flex;align-items:center;gap:11px;margin-bottom:32px;">
+            <div>
+                <div class="sidebar-title">Pizzería</div>
+                <div class="sidebar-sub">Panel de control</div>
+            </div>
+        </div>
+
+        <div class="nav-section-label">Navegación</div>
+        <nav style="display:flex;flex-direction:column;gap:3px;margin-bottom:12px;">
+            <a href="/orden" class="nav-link {% if request.path == '/orden' %}active{% endif %}">
+                Pedidos
+            </a>
+            <a href="/reportes" class="nav-link {% if request.path == '/reportes' %}active{% endif %}">
+                Reportes
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main-wrap">
+        <div class="topbar">
+            <div class="breadcrumb">
+                <span>Pizzería
+                </span>
+                <span style="color:#c8d6ea;">›</span>
+                <span class="current">
+                    {% if request.path == '/orden' %}Pedidos
+                    {% elif request.path == '/reportes' %}Reportes
+                    {% elif '/nueva' in request.path %}Nueva pizza
+                    {% elif '/eliminar' in request.path %}Eliminar pizza
+                    {% else %}Sistema{% endif %}
+                </span>
+            </div>
+            <div style="font-size:11px;color:#c0cce0;background:#f4f7ff;padding:5px 12px;border-radius:20px;border:1px solid #dde5f2;">
+                Sistema de pedidos
+            </div>
+        </div>
+
+        <div class="page-content">
+            {% block container %}{% endblock %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.js"></script>
+</body>
+</html>

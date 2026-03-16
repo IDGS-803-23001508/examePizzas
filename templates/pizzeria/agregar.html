@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+{% block container %}
+{% import "_macros.html" as macros %}
+
+<div style="margin-bottom:28px;">
+    <h2 style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0 0 4px;">Nueva pizza</h2>
+    <p style="font-size:0.875rem;color:#94a3b8;margin:0;">Completa los datos del cliente y elige tu pizza</p>
+</div>
+
+<form method="POST" action="/orden/nueva">
+    {{ form_cliente.csrf_token }}
+
+    <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+            <span class="card-title" style="font-size: 15px;">Datos del cliente</span>
+        </div>
+        <div class="card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 28px;">
+                {{ macros.campo(form_cliente.nombre) }}
+                {{ macros.campo(form_cliente.direccion) }}
+                {{ macros.campo(form_cliente.telefono) }}
+                {{ macros.campo(form_cliente.fecha) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+            <span class="card-title" style="font-size: 15px;">Detalles de la pizza</span>
+        </div>
+        <div class="card-body">
+
+            <!-- Tamaño -->
+            <div style="margin-bottom:24px;"">
+                <div class="field-label" style="margin-bottom:10px; color: black;">Tamaño</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    {% for subfield in form_pizza.tamano %}
+                    <label class="option-pill" style="color: black;">
+                        {{ subfield(class="w-4 h-4") }}
+                        {{ subfield.label.text }}
+                    </label>
+                    {% endfor %}
+                </div>
+                {% for error in form_pizza.tamano.errors %}
+                <p style="color:#ef4444;font-size:11px;margin-top:6px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <div style="margin-bottom:24px;">
+                <div class="field-label" style="margin-bottom:10px; color: black;">Ingredientes extra</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <label class="option-pill" style="color: black;">
+                        {{ form_pizza.jamon(class="w-4 h-4") }}
+                        {{ form_pizza.jamon.label.text }}
+                    </label>
+                    <label class="option-pill" style="color: black;">
+                        {{ form_pizza.pina(class="w-4 h-4") }}
+                        {{ form_pizza.pina.label.text }}
+                    </label>
+                    <label class="option-pill" style="color: black;">
+                        {{ form_pizza.champinones(class="w-4 h-4") }}
+                        {{ form_pizza.champinones.label.text }}
+                    </label>
+                </div>
+            </div>
+
+            <div style="max-width:220px;">
+                {{ macros.campo(form_pizza.num_pizzas) }}
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-primary">Agregar al pedido</button>
+        <a href="/orden" class="btn btn-ghost">Cancelar</a>
+    </div>
+</form>
+
+{% endblock %}

@@ -1,0 +1,13 @@
+{% macro campo(field) %}
+<div class="field-wrap">
+    <label class="field-label" style="color: black;">
+        {{ field.label }}
+    </label>
+    {{ field(class="w-full", style="width:100%;border:1.5px solid #e2e8f0;border-radius:9px;padding:10px 13px;font-size:0.875rem;color:#1e293b;background:#fafbff;outline:none;font-family:'Outfit',sans-serif;transition:border-color 0.18s,box-shadow 0.18s;") | safe }}
+    {% if field.errors %}
+        {% for error in field.errors %}
+        <p style="color:#ef4444;font-size:11px;margin-top:5px;">{{ error }}</p>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endmacro %}

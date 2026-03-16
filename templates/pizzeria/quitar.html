@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<div style="margin-bottom:28px;">
+    <h2 style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0 0 4px;">Eliminar pizza</h2>
+    <p style="font-size:0.875rem;color:#94a3b8;margin:0;">Confirma que deseas quitar este elemento del pedido</p>
+</div>
+
+<!-- Item detail card -->
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-header">
+        <span class="card-title" style="font-size: 15px;">Detalle de la pizza</span>
+    </div>
+    <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;font-size:0.875rem;">
+            <div>
+                <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;margin-bottom:4px;">Tamaño</div>
+                <div style="font-weight:600;color:#0f172a;">{{ item.tamano }}</div>
+            </div>
+            <div>
+                <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;margin-bottom:4px;">Extras</div>
+                <div style="font-weight:600;color:#0f172a;">{{ item.extras }}</div>
+            </div>
+            <div>
+                <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;margin-bottom:4px;">Cantidad</div>
+                <div style="font-weight:600;color:#0f172a;">{{ item.cantidad }}</div>
+            </div>
+            <div>
+                <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;margin-bottom:4px;">Subtotal</div>
+                <div style="font-weight:700;color:#1d4ed8;font-size:1rem;">${{ item.subtotal }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="display:flex;align-items:flex-start;gap:12px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:14px 18px;margin-bottom:24px;">
+    <div style="font-size:0.875rem;color:#92400e;line-height:1.5;">
+        <strong>¿Estás seguro?</strong> Esta pizza será eliminada del pedido actual.
+    </div>
+</div>
+
+<div style="display:flex;gap:10px;">
+    <form method="POST" action="/orden/eliminar/{{ pos }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    </form>
+    <a href="/orden" class="btn btn-ghost">No, volver</a>
+</div>
+
+{% endblock %}

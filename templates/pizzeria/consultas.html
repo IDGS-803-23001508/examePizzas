@@ -1,0 +1,132 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<div style="margin-bottom:28px;">
+    <h2 style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0 0 4px;">Reportes de ventas</h2>
+    <p style="font-size:0.875rem;color:#94a3b8;margin:0;">Consulta las ventas por día o por mes</p>
+</div>
+
+<!-- Search card -->
+<div class="card" style="margin-bottom:22px;">
+    <div class="card-header">
+        <span class="card-title" style="font-size: 15px;">Filtrar ventas</span>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="/reportes">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+                <div>
+                    <label class="field-label">Filtrar por</label>
+                    <select name="tipo" style="width:180px;">
+                        <option value="dia" {% if tipo == 'dia' %}selected{% endif %}>Día de la semana</option>
+                        <option value="mes" {% if tipo == 'mes' %}selected{% endif %}>Mes del año</option>
+                    </select>
+                </div>
+                <div style="flex:1;max-width:280px;">
+                    <label class="field-label">Valor</label>
+                    <input type="text" name="busqueda" value="{{ busqueda or '' }}" placeholder="ej. lunes / enero">
+                </div>
+                <button type="submit" name="buscar" value="1" class="btn btn-primary" style="padding:10px 24px;margin-bottom:0;">
+                    Buscar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Results table -->
+{% if registros %}
+<div class="card" style="margin-bottom:22px;overflow:hidden;">
+    <div style="padding:14px 20px;border-bottom:1px solid #eef2f8;display:flex;align-items:center;justify-content:space-between;">
+        <span class="card-title" style="font-size: 15px;">{{ registros|length }} resultado(s) encontrado(s)</span>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Fecha</th>
+                <th style="text-align:right;">Total</th>
+                <th>Accion</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in registros %}
+            <tr>
+                <td style="font-weight:600;color:#0f172a;">{{ pedido.cliente.nombre }}</td>
+                <td class="muted">{{ pedido.fecha }}</td>
+                <td class="amount">${{ pedido.total }}</td>
+                <td style="text-align:right;">
+                    <form method="POST" action="/reportes" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="tipo" value="{{ tipo }}">
+                        <input type="hidden" name="busqueda" value="{{ busqueda }}">
+                        <input type="hidden" name="id_pedido" value="{{ pedido.id_pedido }}">
+                        <button type="submit" name="ver_detalle" value="1" class="btn btn-ghost"
+                            style="font-size:11px;color:#2563eb;">
+                            Ver detalle
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div style="padding:16px 20px;border-top:1px solid #eef2f8;background:#f8faff;display:flex;justify-content:flex-end;align-items:center;gap:16px;">
+        <div style="text-align:right;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;font-weight:700;margin-bottom:3px;">Total acumulado</div>
+            <div style="font-size:1.6rem;font-weight:800;color:#0f172a;font-family:'Sora',sans-serif;">${{ total_acumulado }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if detalle_pedido %}
+<div class="card" style="margin-bottom:22px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#1e3a8a,#1d4ed8);padding:20px 24px;">
+        <div style="font-size:20px;text-transform:uppercase;letter-spacing:0.12em;color:white;font-weight:700;margin-bottom:4px;">Detalle del pedido</div>
+        <h3 style="font-size:1.1rem;font-weight:700;color:white;margin:0 0 3px;font-family:'Sora',sans-serif;">{{ detalle_pedido.cliente.nombre }}</h3>
+        <div style="font-size:0.875rem;color:#93c5fd;"><strong style="color: white;">Teléfono:</strong> {{ detalle_pedido.cliente.telefono }}</div>
+        <div style="font-size:0.875rem;color:#93c5fd;"><strong style="color: white;">Dirección:</strong> {{ detalle_pedido.cliente.direccion }}</div>
+        <div style="font-size:0.875rem;color:#93c5fd;"><strong style="color: white;">Fecha:</strong> {{ detalle_pedido.fecha }}</div>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Tamaño</th>
+                <th>Extras</th>
+                <th>Cantidad</th>
+                <th style="text-align:right;">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for det in detalle_pedido.detalles %}
+            <tr>
+                <td style="font-weight:600;color:#0f172a;">{{ det.pizza.tamano }}</td>
+                <td class="muted">{{ det.pizza.ingredientes }}</td>
+                <td>{{ det.cantidad }}</td>
+                <td class="amount">${{ det.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div style="padding:16px 20px;border-top:1px solid #eef2f8;background:#f8faff;display:flex;align-items:center;justify-content:space-between;">
+        <form method="POST" action="/reportes">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="tipo" value="{{ tipo }}">
+            <input type="hidden" name="busqueda" value="{{ busqueda }}">
+            <button type="submit" name="buscar" value="1" class="btn btn-ghost"
+                style="font-size:0.875rem;color:#2563eb;">
+                Volver a resultados
+            </button>
+        </form>
+        <div style="text-align:right;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;font-weight:700;margin-bottom:3px;">Total</div>
+            <div style="font-size:1.6rem;font-weight:800;color:#0f172a;font-family:'Sora',sans-serif;">${{ detalle_pedido.total }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<a href="/orden" class="btn btn-ghost">Volver a pedidos</a>
+
+{% endblock %}

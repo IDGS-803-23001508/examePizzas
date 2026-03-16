@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;">
+    <div>
+        <h2 style="font-size:1.75rem;font-weight:800;color:#0f172a;margin:0 0 4px;">Pedido actual</h2>
+        <p style="font-size:0.875rem;color:#94a3b8;margin:0;">Agrega pizzas al pedido y confirma cuando estés listo</p>
+    </div>
+    <a href="/orden/nueva" class="btn btn-primary">
+        <span style="font-size:16px;line-height:1;">+</span> Nueva pizza
+    </a>
+</div>
+
+{% if comprador %}
+<div class="card" style="margin-bottom:22px;">
+    <div class="card-header">
+        <span class="card-title" style="font-size: 15px;">Datos del cliente</span>
+    </div>
+    <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;font-size:0.875rem;">
+            <div>
+                <div
+                    style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;margin-bottom:4px;">
+                    Nombre</div>
+                <div style="font-weight:600;color:#0f172a;">{{ comprador.nombre }}</div>
+            </div>
+            <div>
+                <div
+                    style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;margin-bottom:4px;">
+                    Dirección</div>
+                <div style="font-weight:600;color:#0f172a;">{{ comprador.direccion }}</div>
+            </div>
+            <div>
+                <div
+                    style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;margin-bottom:4px;">
+                    Teléfono</div>
+                <div style="font-weight:600;color:#0f172a;">{{ comprador.telefono }}</div>
+            </div>
+            <div>
+                <div
+                    style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#94a3b8;font-weight:700;margin-bottom:4px;">
+                    Fecha</div>
+                <div style="font-weight:600;color:#0f172a;">{{ comprador.fecha }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="card" style="margin-bottom:22px;overflow:hidden;">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th style="width:50px;">#</th>
+                <th>Tamaño</th>
+                <th>Extras</th>
+                <th>Cantidad</th>
+                <th style="text-align:right;">Subtotal</th>
+                <th style="text-align:right;">Accion</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td class="idx">{{ loop.index }}</td>
+                <td style="font-weight:600;color:#0f172a;">{{ item.tamano }}</td>
+                <td class="muted">{{ item.extras }}</td>
+                <td>{{ item.cantidad }}</td>
+                <td class="amount">${{ item.subtotal }}</td>
+                <td style="text-align:right;">
+                    <a href="/orden/eliminar/{{ loop.index0 }}"
+                        style="font-size:11px;color:#94a3b8;text-decoration:underline;text-underline-offset:3px;transition:color 0.15s;"
+                        onmouseover="this.style.color='#ef4444'" onmouseout="this.style.color='#94a3b8'" class="btn btn-ghost">
+                        Quitar
+                    </a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="padding:56px 20px;text-align:center;">
+                    <div style="color:#c0cce0;font-size:0.875rem;">Sin pizzas en el pedido</div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Total + confirm row -->
+<div class="card" style="padding:20px 24px;display:flex;align-items:center;justify-content:space-between;">
+    <div>
+        <div
+            style="font-size:15px;text-transform:uppercase;letter-spacing:0.1em;color:black;font-weight:700;margin-bottom:4px;">
+            Total del pedido</div>
+        <div style="font-size:2rem;font-weight:800;color:#0f172a;font-family:'Sora',sans-serif;">${{ subtotal }}</div>
+    </div>
+    {% if items %}
+    <form method="POST" action="/orden/confirmar">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary" style="font-size:0.9rem;padding:12px 28px;">
+            Confirmar pedido
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+{% endblock %}
